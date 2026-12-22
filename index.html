@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>عيد ميلاد سعيد يا ساسو ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Amiri:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #09080c;
+      --bg-card: rgba(20, 17, 26, 0.78);
+      --gold: #d4af37;
+      --gold-light: #f3e5ab;
+      --rose-gold: #e6a8a8;
+      --text-main: #f8f5f0;
+      --text-muted: #c2b8ae;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #1d1424 0%, #09080c 55%, #050407 100%);
+      color: var(--text-main);
+      font-family: 'Cairo', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* خلفية النجوم والجزيئات الذهبية */
+    #confetti-canvas, #stars-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    #confetti-canvas { z-index: 50; }
+
+    /* شاشة القفل */
+    #lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, rgba(32, 20, 38, 0.96) 0%, rgba(7, 6, 10, 0.99) 100%);
+      backdrop-filter: blur(16px);
+      transition: opacity 0.9s ease, transform 0.9s ease, visibility 0.9s ease;
+      padding: 20px;
+    }
+
+    #lock-screen.unlocked {
+      opacity: 0;
+      transform: scale(1.06);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .lock-card {
+      width: 100%;
+      max-width: 420px;
+      background: linear-gradient(145deg, rgba(28, 22, 34, 0.92), rgba(12, 10, 16, 0.96));
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      border-radius: 26px;
+      padding: 40px 28px;
+      text-align: center;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75), 0 0 35px rgba(212, 175, 55, 0.12);
+    }
+
+    .lock-icon {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      background: radial-gradient(circle, rgba(212, 175, 55, 0.2), rgba(230, 168, 168, 0.08));
+      border: 1px solid rgba(212, 175, 55, 0.5);
+      box-shadow: 0 0 20px rgba(212, 175, 55, 0.25);
+    }
+
+    .lock-title {
+      font-family: 'Amiri', serif;
+      font-size: 2rem;
+      color: var(--gold-light);
+      margin-bottom: 8px;
+    }
+
+    .lock-sub {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 24px;
+      line-height: 1.6;
+    }
+
+    .pass-input {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 14px;
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      background: rgba(8, 7, 12, 0.85);
+      color: var(--gold-light);
+      font-size: 1.35rem;
+      letter-spacing: 6px;
+      text-align: center;
+      outline: none;
+      margin-bottom: 16px;
+      transition: border-color 0.3s, box-shadow 0.3s;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    .pass-input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 18px rgba(212, 175, 55, 0.3);
+    }
+
+    .btn-gold {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #b88a1e 0%, #f3e5ab 50%, #c9972c 100%);
+      color: #140f06;
+      font-weight: 800;
+      font-size: 1.05rem;
+      cursor: pointer;
+      transition: transform 0.25s, box-shadow 0.25s;
+      font-family: 'Cairo', sans-serif;
+      box-shadow: 0 8px 25px rgba(212, 175, 55, 0.3);
+    }
+
+    .btn-gold:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(212, 175, 55, 0.45);
+    }
+
+    .error-msg {
+      color: #ff8e8e;
+      font-size: 0.9rem;
+      margin-top: 12px;
+      min-height: 22px;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .shake { animation: shake 0.4s ease; }
+
+    /* المحتوى الرئيسي */
+    #main-content {
+      position: relative;
+      z-index: 10;
+      max-width: 1050px;
+      margin: 0 auto;
+      padding: 50px 20px 80px;
+      opacity: 0;
+      transform: translateY(25px);
+      transition: opacity 1s ease 0.3s, transform 1s ease 0.3s;
+    }
+
+    #main-content.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* الهيدر */
+    header {
+      text-align: center;
+      margin-bottom: 50px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 20px;
+      border-radius: 50px;
+      border: 1px solid rgba(212, 175, 55, 0.5);
+      background: rgba(212, 175, 55, 0.08);
+      color: var(--gold-light);
+      font-size: 0.9rem;
+      letter-spacing: 1px;
+      margin-bottom: 18px;
+    }
+
+    .hero-title {
+      font-family: 'Amiri', serif;
+      font-size: clamp(2.4rem, 6vw, 4.2rem);
+      line-height: 1.25;
+      background: linear-gradient(135deg, #fff6da 0%, #d4af37 45%, #e6a8a8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 12px;
+      text-shadow: 0 10px 30px rgba(212, 175, 55, 0.15);
+    }
+
+    .hero-sub {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      max-width: 600px;
+      margin: 0 auto 24px;
+    }
+
+    .audio-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 20px;
+      border-radius: 50px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      color: var(--gold-light);
+      cursor: pointer;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.9rem;
+      transition: all 0.3s;
+    }
+
+    .audio-btn:hover {
+      background: rgba(212, 175, 55, 0.15);
+    }
+
+    /* عنوان القسم */
+    .section-title {
+      text-align: center;
+      font-family: 'Amiri', serif;
+      font-size: 2rem;
+      color: var(--gold-light);
+      margin-bottom: 30px;
+      position: relative;
+    }
+
+    .section-title::after {
+      content: "";
+      display: block;
+      width: 90px;
+      height: 2px;
+      margin: 10px auto 0;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+
+    /* معرض الصور */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 24px;
+      margin-bottom: 65px;
+    }
+
+    .photo-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 20px;
+      padding: 12px 12px 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .photo-card:hover {
+      transform: translateY(-8px);
+      border-color: var(--gold);
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.7), 0 0 25px rgba(212, 175, 55, 0.18);
+    }
+
+    .photo-frame {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #14111a;
+      border: 1px solid rgba(230, 168, 168, 0.25);
+      position: relative;
+    }
+
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.6s ease;
+    }
+
+    .photo-card:hover .photo-frame img {
+      transform: scale(1.06);
+    }
+
+    .photo-caption {
+      text-align: center;
+      margin-top: 14px;
+      font-size: 0.98rem;
+      color: var(--gold-light);
+      font-weight: 600;
+    }
+
+    /* ظرف الرسالة */
+    .letter-section {
+      margin-bottom: 65px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .envelope-wrapper {
+      width: 100%;
+      max-width: 680px;
+      background: linear-gradient(145deg, rgba(28, 22, 34, 0.9), rgba(14, 11, 18, 0.95));
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      border-radius: 26px;
+      padding: 36px 30px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65), 0 0 30px rgba(212, 175, 55, 0.1);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .envelope-seal {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #c9972c, #f3e5ab);
+      color: #1a1207;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      cursor: pointer;
+      box-shadow: 0 0 22px rgba(212, 175, 55, 0.4);
+      transition: transform 0.3s;
+    }
+
+    .envelope-seal:hover {
+      transform: scale(1.08);
+    }
+
+    .letter-content {
+      display: none;
+      margin-top: 22px;
+      text-align: right;
+      border-top: 1px solid rgba(212, 175, 55, 0.25);
+      padding-top: 22px;
+      animation: fadeIn 0.8s ease forwards;
+    }
+
+    .letter-content.open {
+      display: block;
+    }
+
+    .letter-text {
+      font-family: 'Amiri', serif;
+      font-size: 1.32rem;
+      line-height: 2.05;
+      color: #f4efe6;
+      white-space: pre-line;
+    }
+
+    .letter-sign {
+      margin-top: 22px;
+      text-align: left;
+      font-family: 'Amiri', serif;
+      font-size: 1.4rem;
+      color: var(--gold-light);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* قسم التورتة */
+    .cake-section {
+      text-align: center;
+      background: var(--bg-card);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 26px;
+      padding: 40px 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .cake {
+      position: relative;
+      width: 190px;
+      height: 120px;
+      margin: 40px auto 25px;
+    }
+
+    .cake-tier {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      border-radius: 10px 10px 6px 6px;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+    }
+
+    .tier-bottom {
+      bottom: 0;
+      width: 180px;
+      height: 55px;
+      background: linear-gradient(135deg, #2a1d28, #4b2d3b);
+    }
+
+    .tier-top {
+      bottom: 52px;
+      width: 130px;
+      height: 45px;
+      background: linear-gradient(135deg, #3b2633, #663d4f);
+    }
+
+    .candles {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 20px;
+    }
+
+    .candle {
+      width: 10px;
+      height: 36px;
+      background: linear-gradient(to bottom, #f3e5ab, #d4af37);
+      border-radius: 4px;
+      position: relative;
+    }
+
+    .flame {
+      position: absolute;
+      top: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 12px;
+      height: 18px;
+      background: radial-gradient(circle at bottom, #fff, #ffca28 50%, #ff5722 90%);
+      border-radius: 50% 50% 20% 20%;
+      box-shadow: 0 0 14px #ffb300, 0 0 26px #ff6f00;
+      animation: flicker 0.15s infinite alternate;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    .flame.out {
+      opacity: 0;
+      transform: translateX(-50%) scale(0.2);
+      animation: none;
+    }
+
+    @keyframes flicker {
+      from { transform: translateX(-50%) scale(1) rotate(-2deg); }
+      to { transform: translateX(-50%) scale(1.08) rotate(2deg); }
+    }
+
+    .wish-msg {
+      margin-top: 16px;
+      font-size: 1.1rem;
+      color: var(--rose-gold);
+      min-height: 28px;
+      font-weight: 600;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 50px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="stars-canvas"></canvas>
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- شاشة القفل -->
+  <div id="lock-screen">
+    <div class="lock-card" id="lock-card">
+      <div class="lock-icon">👑</div>
+      <h1 class="lock-title">مفاجأة لـ ساسو</h1>
+      <p class="lock-sub">الصفحة دي معمولة مخصوص عشانك..<br>اكتبي تاريخ ميلادك (بدون مسافات) عشان تفتحيها</p>
+      <input type="password" id="password-input" class="pass-input" placeholder="••••••••" maxlength="8" inputmode="numeric" />
+      <button class="btn-gold" onclick="checkPassword()">افتحي المفاجأة ✨</button>
+      <div class="error-msg" id="error-msg"></div>
+    </div>
+  </div>
+
+  <!-- المحتوى الرئيسي -->
+  <main id="main-content">
+    <header>
+      <div class="badge">23 / 12 / 2009 ✨</div>
+      <h1 class="hero-title">كل سنة وأنتي طيبة يا ساسو</h1>
+      <p class="hero-sub">النهاردة مش يوم عادي، النهاردة اليوم اللي الدنيا نورت فيه بوجودك يا بسبوستي ❤️</p>
+      <button class="audio-btn" id="music-btn" onclick="toggleMusic()">🎵 تشغيل الموسيقى الهادية</button>
+    </header>
+
+    <!-- معرض الـ 4 صور -->
+    <section>
+      <h2 class="section-title">أحلى ذكريات وصور</h2>
+      <div class="gallery-grid">
+        <div class="photo-card">
+          <div class="photo-frame">
+            <img src="photo1.jpg" alt="صورة 1" onerror="this.src='https://via.placeholder.com/400x530/1a1423/d4af37?text=photo1.jpg'" />
+          </div>
+          <div class="photo-caption">أجمل ضحكة في الدنيا ✨</div>
+        </div>
+
+        <div class="photo-card">
+          <div class="photo-frame">
+            <img src="photo2.jpg" alt="صورة 2" onerror="this.src='https://via.placeholder.com/400x530/1a1423/d4af37?text=photo2.jpg'" />
+          </div>
+          <div class="photo-caption">دايماً منورة مكاني 🤍</div>
+        </div>
+
+        <div class="photo-card">
+          <div class="photo-frame">
+            <img src="photo3.jpg" alt="صورة 3" onerror="this.src='https://via.placeholder.com/400x530/1a1423/d4af37?text=photo3.jpg'" />
+          </div>
+          <div class="photo-caption">لحظة متتنسيش أبداً 💫</div>
+        </div>
+
+        <div class="photo-card">
+          <div class="photo-frame">
+            <img src="photo4.jpg" alt="صورة 4" onerror="this.src='https://via.placeholder.com/400x530/1a1423/d4af37?text=photo4.jpg'" />
+          </div>
+          <div class="photo-caption">أقرب وأغلى حد على قلبي ❤️</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ظرف الرسالة -->
+    <section class="letter-section">
+      <h2 class="section-title">رسالة من القلب</h2>
+      <div class="envelope-wrapper">
+        <div class="envelope-seal" onclick="openLetter()" title="اضغطي لفتح الرسالة">💌</div>
+        <p style="color: var(--gold-light); font-weight: 600; cursor: pointer;" onclick="openLetter()">اضغطي على الختم الذهبي عشان تقرأي الرسالة</p>
+        <div class="letter-content" id="letter-content">
+          <div class="letter-text">
+كل سنة وأنتي طيبة وبألف خير وصحة وسعادة يا أحلى ساسو في الدنيا، كل سنة وأنتي منورة حياتي يا بسبوستي ❤️✨
+
+النهاردة 23 ديسمبر، وده مش مجرد يوم عادي في السنة، ده اليوم اللي الدنيا فيه بقت أحلى بكتير بوجودك فيها. عايز أقولك إنك مش بس قريبة مني، أنتي من أكتر الناس اللي وجودهم بيفرق بجد، وضحكتك وكلامك هما اللي بيغيروا اليوم كله وبيخلوا كل حاجة تهون.
+
+يا بسبوستي، أنتي تستاهلي كل حاجة حلوة في الدنيا دي.. بتمنالك في سنتك الجديدة إن كل أحلامك تتحقق واحدة ورا التانية، وإن ربنا يكتبلك الخير في كل خطوة، وتفضلي دايماً ناجحة ومتألقة وفوق، وضحكتك الجميلة متفارقش وشك أبداً.
+
+مهما الأيام عدت ومهما كبرنا، هتفضلي دايماً أغلى وأقرب حد على قلبي، ودايماً هتلاقيني جنبك في الحلو والوحش، بشجعك وبسندك وموجود عشانك في أي وقت.
+
+يارب تكون سنتك الجديدة بداية لكل الفرح اللي قلبك يتمناه، وتعيشي فيها أيام أحلى من أي أيام عدت.
+
+عيد ميلاد سعيد عليكي يا ساسو.. يا بسبوستي القمر، وكل سنة وأنتي دايماً بخير وفي أحسن حال ❤️🎉
+          </div>
+          <div class="letter-sign">— دايماً جنبك، يوسف (تايسون) 👑</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- تورتة عيد الميلاد -->
+    <section class="cake-section">
+      <h2 class="section-title" style="margin-bottom: 10px;">اتمني أمنية وطفي الشمع 🎂</h2>
+      <div class="cake">
+        <div class="candles">
+          <div class="candle"><div class="flame" id="flame1"></div></div>
+          <div class="candle"><div class="flame" id="flame2"></div></div>
+          <div class="candle"><div class="flame" id="flame3"></div></div>
+        </div>
+        <div class="cake-tier tier-top"></div>
+        <div class="cake-tier tier-bottom"></div>
+      </div>
+      <button class="btn-gold" style="max-width: 260px;" onclick="blowCandles()">اطفي الشمع ✨</button>
+      <div class="wish-msg" id="wish-msg"></div>
+    </section>
+
+    <footer>
+      صُنع بكل حب مخصوص لـ ساسو — 23 ديسمبر 2026 ✨
+    </footer>
+  </main>
+
+  <script>
+    const CORRECT_PASS = "23122009";
+    let audioCtx = null;
+    let musicInterval = null;
+    let isPlaying = false;
+
+    // التحقق من الباسوورد
+    function checkPassword() {
+      const input = document.getElementById("password-input");
+      const error = document.getElementById("error-msg");
+      const card = document.getElementById("lock-card");
+
+      if (input.value.trim() === CORRECT_PASS) {
+        document.getElementById("lock-screen").classList.add("unlocked");
+        document.getElementById("main-content").classList.add("visible");
+        launchConfetti();
+        playChime();
+      } else {
+        error.textContent = "التاريخ مش صح، جربي تاني يا ساسو 😉";
+        card.classList.remove("shake");
+        void card.offsetWidth;
+        card.classList.add("shake");
+        input.value = "";
+        input.focus();
+      }
+    }
+
+    document.getElementById("password-input").addEventListener("keydown", function(e) {
+      if (e.key === "Enter") checkPassword();
+    });
+
+    // فتح الرسالة
+    function openLetter() {
+      const content = document.getElementById("letter-content");
+      if (!content.classList.contains("open")) {
+        content.classList.add("open");
+        launchConfetti();
+        playChime();
+      }
+    }
+
+    // إطفاء الشمع
+    function blowCandles() {
+      document.querySelectorAll(".flame").forEach(f => f.classList.add("out"));
+      document.getElementById("wish-msg").textContent = "يا رب كل أمنياتك تتحقق السنة دي يا بسبوستي! 🎉❤️";
+      launchConfetti();
+      playChime();
+    }
+
+    // مؤثرات صوتية مدمجة (Web Audio API) بدون أي ملفات خارجية
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+    }
+
+    function playNote(freq, duration, volume = 0.08) {
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function playChime() {
+      initAudio();
+      [523.25, 659.25, 783.99, 1046.50].forEach((n, i) => {
+        setTimeout(() => playNote(n, 0.5, 0.06), i * 110);
+      });
+    }
+
+    function toggleMusic() {
+      initAudio();
+      const btn = document.getElementById("music-btn");
+      if (isPlaying) {
+        clearInterval(musicInterval);
+        isPlaying = false;
+        btn.textContent = "🎵 تشغيل الموسيقى الهادية";
+      } else {
+        isPlaying = true;
+        btn.textContent = "⏸ إيقاف الموسيقى";
+        const notes = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25];
+        let step = 0;
+        musicInterval = setInterval(() => {
+          playNote(notes[step % notes.length], 1.2, 0.045);
+          step++;
+        }, 700);
+      }
+    }
+
+    // خلفية النجوم
+    const starsCanvas = document.getElementById("stars-canvas");
+    const sCtx = starsCanvas.getContext("2d");
+    let stars = [];
+
+    function resizeCanvases() {
+      starsCanvas.width = window.innerWidth;
+      starsCanvas.height = window.innerHeight;
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+
+    function createStars() {
+      stars = Array.from({ length: 75 }, () => ({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: Math.random() * 1.6 + 0.4,
+        alpha: Math.random(),
+        speed: Math.random() * 0.015 + 0.005
+      }));
+    }
+
+    function drawStars() {
+      sCtx.clearRect(0, 0, starsCanvas.width, starsCanvas.height);
+      stars.forEach(s => {
+        s.alpha += s.speed;
+        const opacity = (Math.sin(s.alpha) + 1) / 2;
+        sCtx.fillStyle = `rgba(243, 229, 171, ${opacity * 0.7})`;
+        sCtx.beginPath();
+        sCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        sCtx.fill();
+      });
+      requestAnimationFrame(drawStars);
+    }
+
+    // كونفيتي ذهبي
+    const confettiCanvas = document.getElementById("confetti-canvas");
+    const cCtx = confettiCanvas.getContext("2d");
+    let confetti = [];
+
+    function launchConfetti() {
+      const colors = ["#d4af37", "#f3e5ab", "#e6a8a8", "#ffffff", "#c9972c"];
+      for (let i = 0; i < 90; i++) {
+        confetti.push({
+          x: Math.random() * confettiCanvas.width,
+          y: -10 - Math.random() * 100,
+          w: Math.random() * 8 + 4,
+          h: Math.random() * 6 + 3,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          vy: Math.random() * 3.5 + 2,
+          vx: (Math.random() - 0.5) * 2.5,
+          rot: Math.random() * 360
+        });
+      }
+    }
+
+    function drawConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confetti = confetti.filter(p => p.y < confettiCanvas.height + 20);
+      confetti.forEach(p => {
+        p.y += p.vy;
+        p.x += p.vx;
+        p.rot += 3;
+        cCtx.save();
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate((p.rot * Math.PI) / 180);
+        cCtx.fillStyle = p.color;
+        cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        cCtx.restore();
+      });
+      requestAnimationFrame(drawConfetti);
+    }
+
+    resizeCanvases();
+    createStars();
+    drawStars();
+    drawConfetti();
+    window.addEventListener("resize", resizeCanvases);
+  </script>
+</body>
+</html>
